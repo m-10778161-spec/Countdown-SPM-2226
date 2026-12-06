@@ -68,6 +68,7 @@
         h1 {
             font-size: clamp(2.2rem, 5.5vw, 5.5rem); font-weight: 900; letter-spacing: 3px;
             line-height: 1.05; color: #ffffff; text-transform: none;
+            white-space: nowrap; max-width: calc(100vw - 460px); /* ruang untuk logo kiri & kanan atas */
             text-shadow: 0 4px 0 rgba(0,0,0,0.20), 0 8px 25px rgba(0,0,0,0.70);
         }
 
@@ -131,6 +132,7 @@
 
         @media (max-width: 800px) {
             .content { padding: 20px; }
+            h1 { max-width: 100%; }
             .top-logo { width: 90px; top: -30px; right: -30px; }
             .badge { padding: 8px 20px; min-height: 55px; }
             .countdown-container { gap: 6px; margin-top: 25px; }
@@ -227,7 +229,13 @@
             { date: "2026-12-02", time: "08:15", title: "BIOLOGI SPM",               day: "Rabu",   dateText: "2 Disember 2026",  timeText: "8:15 Pagi" },
             { date: "2026-12-03", time: "08:15", title: "FIZIK SPM",                 day: "Khamis", dateText: "3 Disember 2026",  timeText: "8:15 Pagi" },
             { date: "2026-12-15", time: "08:15", title: "KIMIA SPM",                 day: "Selasa", dateText: "15 Disember 2026", timeText: "8:15 Pagi" },
-            { date: "2026-12-17", time: "08:15", title: "MATEMATIK TAMBAHAN SPM",    day: "Khamis", dateText: "17 Disember 2026", timeText: "8:15 Pagi" }
+            { date: "2026-12-17", time: "08:15", title: "MATEMATIK TAMBAHAN SPM",    day: "Khamis", dateText: "17 Disember 2026", timeText: "8:15 Pagi" },
+
+            /* ===== ULANGAN KERTAS (JANUARI 2027) ===== */
+            { date: "2027-01-11", time: "08:15", title: "MATEMATIK KERTAS 2 SPM",    day: "Isnin",  dateText: "11 Januari 2027",  timeText: "8:15 Pagi" },
+            { date: "2027-01-12", time: "08:15", title: "FIZIK KERTAS 1 SPM",        day: "Selasa", dateText: "12 Januari 2027",  timeText: "8:15 Pagi" },
+            { date: "2027-01-13", time: "08:15", title: "SEJARAH KERTAS 1 SPM",      day: "Rabu",   dateText: "13 Januari 2027",  timeText: "8:15 Pagi" },
+            { date: "2027-01-18", time: "08:15", title: "BIOLOGI SPM",               day: "Isnin",  dateText: "18 Januari 2027",  timeText: "8:15 Pagi" }
         ];
 
 
@@ -250,7 +258,11 @@
             "2026-12-02": "13:15",
             "2026-12-03": "13:00",
             "2026-12-15": "13:15",
-            "2026-12-17": "17:00"
+            "2026-12-17": "17:00",
+            "2027-01-11": "11:00",
+            "2027-01-12": "10:00",
+            "2027-01-13": "11:00",
+            "2027-01-18": "13:15"
         };
 
         /* Cari kertas seterusnya: yang masa tamatnya belum lepas */
@@ -269,6 +281,18 @@
             document.getElementById("clock").innerText = "" + t + "";
         }
 
+        /* Kecilkan tajuk kalau panjang sangat supaya muat & tak sentuh logo */
+        function fitTitle() {
+            const h1 = document.getElementById("title");
+            h1.style.fontSize = "";
+            let size = parseFloat(getComputedStyle(h1).fontSize);
+            while (h1.scrollWidth > h1.clientWidth && size > 14) {
+                size -= 2;
+                h1.style.fontSize = size + "px";
+            }
+        }
+        window.addEventListener("resize", fitTitle);
+
         let shownDate = null;
 
         function render(event) {
@@ -276,6 +300,7 @@
             document.getElementById("dateInfo").innerText =
                 event.day + ", " + event.dateText + " | " + event.timeText + " (MYT)";
             shownDate = event.date;
+            fitTitle();
         }
 
         function pad(n) { return String(n).padStart(2, "0"); }
@@ -291,6 +316,7 @@
             /* Semua kertas dah habis */
             if (!event) {
                 document.getElementById("title").innerText = "SPM 2026";
+                fitTitle();
                 document.getElementById("dateInfo").innerText = "Semua kertas telah selesai";
                 box.style.display = "none";
                 goodluck.style.display = "block";
